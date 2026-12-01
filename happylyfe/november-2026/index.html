@@ -66,6 +66,30 @@ tbody tr:hover{background:var(--cream)}
 .foot{color:var(--muted);font-size:12px;text-align:center;padding:4px 10px 22px}
 .btn{font:inherit;font-size:13px;border:0;background:var(--yellow);color:var(--petrol);font-weight:600;border-radius:999px;padding:8px 16px;cursor:pointer;margin-top:14px}
 svg text{font-family:inherit}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-size:15px;font-weight:600;border:2px solid var(--petrol);background:#fff;color:var(--petrol);border-radius:999px;padding:9px 22px;cursor:pointer}
+.tab.on{background:var(--petrol);color:#fff}
+.pane{display:flex;flex-direction:column;gap:18px}
+.pane[hidden]{display:none}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;white-space:nowrap}
+.t-Launch{background:#FFD100;color:#0C3B34}.t-Budget{background:#0C3B34;color:#fff}.t-Targeting{background:#466845;color:#fff}.t-Creative{background:#8FB08A;color:#0C3B34}.t-Bidding{background:#7A5C3E;color:#fff}.t-Audience{background:#E7EFE2;color:#0C3B34;border:1px solid #b9cdb4}.t-Settings{background:#F4EFE3;color:#5a4f44;border:1px solid #d9d0bb}.t-Tracking{background:#33472E;color:#fff}
+.f-Positive{background:#d8ecd2;color:#1f5a2a}.f-Watch{background:#ffeaa6;color:#6b4e00}.f-Insight{background:#E7EFE2;color:#0C3B34;border:1px solid #b9cdb4}
+.rv{border:2px solid var(--mint);border-radius:16px;padding:16px;margin-top:12px;border-top:6px solid var(--yellow)}
+.rv .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rv .hd b{font-size:17px;color:var(--petrol)}
+.ok{background:var(--green);color:#fff}
+.fi{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--mint);font-size:14px}
+.fi:last-child{border-bottom:0}
+.day{margin-top:18px}
+.day h3{margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
+.day h3 span{font-weight:400;color:var(--muted);font-size:13px}
+.ch{display:grid;grid-template-columns:70px 190px 92px 1fr;gap:12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--mint);font-size:14px}
+.ch .tm{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ch .cp{font-weight:600;color:var(--petrol)}
+@media (max-width:700px){.g4{grid-template-columns:1fr 1fr}.ch{grid-template-columns:1fr}.fi{grid-template-columns:1fr}}
+@media print{.tabs{display:none}.pane[hidden]{display:flex}}
 @media (max-width:700px){.grid{grid-template-columns:1fr}.grid .card,.grid .card.w{grid-column:auto}}@media (max-width:600px){h1{font-size:25px}.bar{grid-template-columns:100px 1fr 56px}.top .meta{text-align:left}}
 @media print{body{background:#fff}.btn{display:none}.sec,.hero,.top{break-inside:avoid;box-shadow:none}}
 </style>
@@ -84,6 +108,10 @@ svg text{font-family:inherit}
  <p class="take" id="takeaway"></p>
  <button class="btn" onclick="window.print()">Save as PDF</button>
 </header>
+
+<nav class="tabs"><button class="tab on" data-t="tabOverview">Overview</button><button class="tab" data-t="tabLog">Optimisation log</button></nav>
+
+<div class="pane" id="tabOverview">
 
 <section class="sec">
  <h2>Google Ads at a glance</h2>
@@ -175,7 +203,31 @@ svg text{font-family:inherit}
  </ul>
 </section>
 
-<div class="foot">Google Ads data: Reportei, Nov 9 to 30, 2026. Purchases and revenue: GA4, Nov 9 to 30, Google paid channels. Funnel: GA4, Nov 9 to 23. Prepared by ThirdSlash, Mumbai.</div>
+</div>
+
+<div class="pane" id="tabLog" hidden>
+<section class="sec">
+ <h2>Optimisation log</h2>
+ <p class="lead">We review the campaigns every 2 days and report here. Each review is logged, even when no change is needed. Every change we make in Google Ads is listed below with its date and time (Bangkok time).</p>
+ <div class="g4" id="logsum"></div>
+ <div class="tags" id="typetags"></div>
+</section>
+
+<section class="sec">
+ <h2>Review log</h2>
+ <p class="lead">What we checked, what we found and what we did.</p>
+ <div id="reviews"></div>
+</section>
+
+<section class="sec">
+ <h2>Change log</h2>
+ <p class="lead">Latest first. Changes from Google Ads change history, Nov 7 to 30.</p>
+ <p class="note" id="nochange"></p>
+ <div id="changes"></div>
+</section>
+</div>
+
+<div class="foot">Google Ads data: Reportei, Nov 9 to 30, 2026. Purchases and revenue: GA4, Nov 9 to 30, Google paid channels. Funnel: GA4, Nov 9 to 23. Changes: Google Ads change history, Nov 7 to 30. Prepared by ThirdSlash, Mumbai.</div>
 </div>
 
 <script>
@@ -238,6 +290,78 @@ STEPS.forEach(function(s,i){
  $("devtable").appendChild(el("tr","","<td>"+s+"</td><td>"+fmt(DEV.All[i])+"</td><td>"+fmt(DEV.mobile[i])+"</td><td>"+fmt(DEV.desktop[i])+"</td><td>"+fmt(DEV.tablet[i])+"</td>"));
  $("devtableAll").appendChild(el("tr","","<td>"+s+"</td><td>"+fmt(ALL.All[i])+"</td><td>"+fmt(ALL.mobile[i])+"</td><td>"+fmt(ALL.desktop[i])+"</td><td>"+fmt(ALL.tablet[i])+"</td>"));
 });
+var H="High Value Products PMax",A="All Other Products PMax",R="Remarketing",AC="Account";
+var L=[
+["Nov 24","7:38 PM",AC,"Settings","Added an account level asset."],
+["Nov 24","7:24 PM",A,"Targeting","Added Koh Samui as a location."],
+["Nov 24","7:23 PM",H,"Targeting","Added Koh Samui as a location."],
+["Nov 24","3:16 PM",H,"Settings","Google channels set to high priority. Search partners and Display network set to low priority, each limited to 10% of the daily budget."],
+["Nov 24","3:15 PM",A,"Creative","Replaced the logo."],
+["Nov 24","3:14 PM",A,"Targeting","Location changed from all of Thailand to Bangkok, Chiang Mai and Phuket. Location setting changed to reach people in the targeted locations only. English language restriction removed."],
+["Nov 24","3:13 PM",A,"Settings","Google channels set to high priority. Search partners and Display network set to low priority, each limited to 10% of the daily budget."],
+["Nov 24","3:12 PM",A,"Settings","Set the product feed label."],
+["Nov 24","3:11 PM",H,"Targeting","Location setting changed to reach people in the targeted locations only. Before, it also included people searching for or viewing pages about those locations."],
+["Nov 24","3:09 PM",H,"Creative","Replaced the logo."],
+["Nov 24","3:07 PM",H,"Targeting","Removed the language restriction (English and Thai) so ads can reach shoppers in any language."],
+["Nov 24","3:05 PM",R,"Settings","Opted out of the Search Partners network and lowered its budget share from 20% to 10%."],
+["Nov 24","2:59 PM",A,"Budget","Daily budget raised from THB 400 to THB 500, then to THB 550."],
+["Nov 24","2:54 PM",A,"Creative","Added 4 YouTube videos and 1 call to action text."],
+["Nov 24","2:49 PM",R,"Settings","Google Search set as the high priority channel. Search partners set to low priority."],
+["Nov 24","2:49 PM",R,"Bidding","Bid strategy changed from Manual CPC to Maximize conversion value."],
+["Nov 24","2:48 PM",R,"Settings","Set the product feed label."],
+["Nov 24","2:47 PM",R,"Budget","Daily budget raised from THB 60 to THB 250."],
+["Nov 24","2:46 PM",R,"Launch","Switched the campaign on."],
+["Nov 24","2:45 PM",R,"Audience","Updated the audiences. Added the YouTube viewers list and all visitors of www.happylyfe.co. Removed the Recently active users list."],
+["Nov 20","8:34 PM",AC,"Tracking","Removed the Purchase New conversion action. The purchase_done conversion is the one in use."],
+["Nov 17","2:55 PM",AC,"Tracking","Created a Purchase New conversion action (purchase, data-driven attribution)."],
+["Nov 16","9:48 PM",A,"Launch","Switched the campaign on. Daily budget set to THB 400."],
+["Nov 16","8:36 PM",A,"Creative","Added 8 more assets: 4 descriptions and 4 long headlines."],
+["Nov 16","8:10 PM",A,"Targeting","Product filter set so this campaign shows everything except the high value products. Those stay in the High Value Products campaign."],
+["Nov 16","7:48 PM",A,"Launch","Built the campaign. Bid strategy Maximize conversion value, location Thailand, English language, 38 creative assets (headlines, long headlines, descriptions and images), 6 sitelinks, logo and business name."],
+["Nov 10","6:46 PM",H,"Budget","Daily budget lowered from THB 600 to THB 500."],
+["Nov 9","4:48 PM",H,"Budget","Daily budget lowered from THB 800 to THB 600."],
+["Nov 9","4:44 PM",H,"Launch","Switched the campaign on. Daily budget set to THB 800, up from THB 100."],
+["Nov 9","4:23 PM",H,"Creative","Added 13 images (square, landscape and portrait) to the asset group."],
+["Nov 7","11:58 PM",H,"Creative","Added 4 YouTube videos, 5 callouts and 1 structured snippet."],
+["Nov 7","11:55 PM",AC,"Creative","Created two callouts: Delivery Across Thailand and Free Shipping Over THB 1500."],
+["Nov 7","11:53 PM",H,"Creative","Replaced the logo."],
+["Nov 7","11:28 PM",H,"Audience","Added an audience signal to the asset group."]
+];
+var TYPES=["Launch","Budget","Targeting","Creative","Bidding","Audience","Settings","Tracking"];
+var days=[];L.forEach(function(r){if(days.indexOf(r[0])<0)days.push(r[0])});
+var RV=[{date:"Dec 1",title:"Review of Nov 29 and 30 results",action:"No changes needed",checked:"Spend, clicks, impressions and delivery of all 3 campaigns. Purchases in Google Ads and in GA4.",f:[
+["Positive","Daily clicks held between 237 and 344 from Nov 26 to 30. From Nov 20 to 23 they were between 90 and 190."],
+["Positive","Remarketing is delivering since it was switched on Nov 24. It has 8,399 impressions and 112 clicks."],
+["Insight","GA4 shows 10 purchases and THB 7,292 revenue from Google paid traffic. Google Ads has imported 0.49 purchases so far. The gap is the conversion import delay."],
+["Watch","Remarketing cost per click is THB 15.59. The Performance Max campaigns are between THB 3.77 and THB 6.52. We watch it while the campaign gathers data."],
+["Watch","Many settings changed on Nov 24. We keep the campaigns steady now so they can settle."]
+],next:"Next review: Dec 3"}];
+
+$("logsum").innerHTML="";
+[["Changes logged",L.length],["Days with changes",days.length],["Reviews logged",RV.length],["Next review","Dec 3"]].forEach(function(k){$("logsum").appendChild(el("div","card","<div class='k'>"+k[0]+"</div><div class='v'>"+k[1]+"</div>"))});
+TYPES.forEach(function(t){var n=L.filter(function(r){return r[3]===t}).length;if(n)$("typetags").appendChild(el("span","tag t-"+t,t+": "+n))});
+
+RV.forEach(function(r){
+ var h="<div class='rv'><div class='hd'><b>"+r.date+": "+r.title+"</b><span class='tag ok'>"+r.action+"</span></div><p class='note' style='margin:6px 0 4px'>Checked: "+r.checked+"</p>";
+ r.f.forEach(function(f){h+="<div class='fi'><span><span class='tag f-"+f[0]+"'>"+f[0]+"</span></span><span>"+f[1]+"</span></div>"});
+ h+="<p class='note' style='margin:8px 0 0'>"+r.next+"</p></div>";
+ $("reviews").appendChild(el("div","",h));
+});
+$("nochange").textContent="No changes were made on Nov 11 to 15, Nov 18 and 19, Nov 21 to 23 and Nov 25 to 30.";
+days.forEach(function(d){
+ var rows=L.filter(function(r){return r[0]===d});
+ var h="<div class='day'><h3>"+d+"<span>"+rows.length+(rows.length===1?" change":" changes")+"</span></h3>";
+ rows.forEach(function(r){h+="<div class='ch'><span class='tm'>"+r[1]+"</span><span class='cp'>"+r[2]+"</span><span><span class='tag t-"+r[3]+"'>"+r[3]+"</span></span><span>"+r[4]+"</span></div>"});
+ $("changes").appendChild(el("div","",h+"</div>"));
+});
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===b)});
+ document.querySelectorAll(".pane").forEach(function(pn){pn.hidden=(pn.id!==b.getAttribute("data-t"))});
+ if(b.getAttribute("data-t")==="tabOverview")draw();
+ try{history.replaceState(null,"",b.getAttribute("data-t")==="tabLog"?"#log":location.pathname+location.search)}catch(e){}
+}});
+if(location.hash==="#log")document.querySelector('.tab[data-t="tabLog"]').click();
+
 })();
 </script>
 </body>
